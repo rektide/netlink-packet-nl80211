@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 
 use netlink_packet_core::{
-    append_u32, DecodeError, EmitSink, EmitWriter, Emitable, EncodeError, Nla,
-    NlasIterator, NLA_TYPE_MASK,
+    append_u32, DecodeError, EmitSink, EmitWriter, Emitable, EncodeError,
+    ErrorContext, Nla, NlaBuffer, NlasIterator, Parseable, NLA_TYPE_MASK,
 };
 
 pub(crate) fn append_u16_le<S: EmitSink + ?Sized>(out: &mut S, value: u16) {
@@ -134,5 +134,18 @@ pub(crate) fn parse_indexed_array<T>(
 ) -> Result<Vec<T>, DecodeError> {
     NlasIterator::new(payload)?
         .map(|nla| parse(nla.value()))
+        .collect()
+}
+
+pub(crate) fn parse_nlas<T>(
+    payload: &[u8],
+    context: &'static str,
+) -> Result<Vec<T>, DecodeError>
+where
+    for<'a> T: Parseable<NlaBuffer<'a>>,
+{
+    NlasIterator::new(payload)
+        .context(context)?
+        .map(|nla| T::parse(&nla).context(context))
         .collect()
 }

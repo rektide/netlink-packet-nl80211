@@ -31,7 +31,9 @@ mod key;
 mod mac;
 mod message;
 mod mlo;
+pub mod nan;
 mod neighbor_report;
+pub mod pmsr;
 mod rekey;
 mod scan;
 mod ssid;
@@ -115,12 +117,28 @@ pub use self::{
     key::{Nl80211KeyAttr, Nl80211KeyDefaultType, Nl80211KeyType},
     message::Nl80211Message,
     mlo::Nl80211MloLink,
+    nan::{
+        Nl80211NanBandConfig, Nl80211NanBandConfigAttr, Nl80211NanCapabilities,
+        Nl80211NanCapabilitiesAttr, Nl80211NanChannel, Nl80211NanConfigAttr,
+        Nl80211NanFunctionAttr, Nl80211NanFunctionTerminationReason,
+        Nl80211NanFunctionType, Nl80211NanIndexedBytes, Nl80211NanIndexedMac,
+        Nl80211NanLocalSchedule, Nl80211NanMatchAttr, Nl80211NanPeerMap,
+        Nl80211NanPeerMapAttr, Nl80211NanPeerSchedule,
+        Nl80211NanPhyCapabilities, Nl80211NanPhyCapabilitiesAttr,
+        Nl80211NanPublishType, Nl80211NanServiceResponseFilter,
+        Nl80211NanSrfAttr, NAN_SCHED_NOT_AVAILABLE,
+    },
     neighbor_report::{
         Ieee80211ApReachability, Ieee80211BssTerminationDuration,
         Ieee80211BssidInfo, Ieee80211ElementNeighborReport,
         Ieee80211NeighborReportSubelement, Ieee80211NeighborReportTsf,
         Ieee80211PhyType, Ieee80211WideBandwidthChannel,
         Ieee80211WideBandwidthChannelWidth,
+    },
+    pmsr::{
+        Nl80211PmsrAttr, Nl80211PmsrFtmAntennaCount,
+        Nl80211PmsrFtmCapabilityAttr, Nl80211PmsrFtmRangingTypeCapabilityAttr,
+        Nl80211PmsrFtmRoleCapabilityAttr, Nl80211PmsrTypeCapabilities,
     },
     rekey::Nl80211RekeyData,
     scan::{

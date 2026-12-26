@@ -159,6 +159,15 @@ const NL80211_CMD_REMOVE_LINK_STA: u8 = 152;
 const NL80211_CMD_SET_HW_TIMESTAMP: u8 = 153;
 const NL80211_CMD_LINKS_REMOVED: u8 = 154;
 const NL80211_CMD_SET_TID_TO_LINK_MAPPING: u8 = 155;
+const NL80211_CMD_NAN_NEXT_DW_NOTIFICATION: u8 = 158;
+const NL80211_CMD_NAN_CLUSTER_JOINED: u8 = 159;
+const NL80211_CMD_NAN_SET_LOCAL_SCHED: u8 = 161;
+const NL80211_CMD_NAN_SCHED_UPDATE_DONE: u8 = 162;
+const NL80211_CMD_NAN_SET_PEER_SCHED: u8 = 163;
+const NL80211_CMD_NAN_ULW_UPDATE: u8 = 164;
+const NL80211_CMD_NAN_CHANNEL_EVAC: u8 = 165;
+const NL80211_CMD_START_PD: u8 = 166;
+const NL80211_CMD_STOP_PD: u8 = 167;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 #[non_exhaustive]
@@ -318,6 +327,16 @@ pub enum Nl80211Command {
     SetHwTimestamp,
     LinksRemoved,
     SetTidToLinkMapping,
+    NanNextDwNotification,
+    NanClusterJoined,
+    NanSetLocalSched,
+    NanSchedUpdateDone,
+    NanSetPeerSched,
+    NanUlwUpdate,
+    NanChannelEvac,
+    NanStartPd,
+    NanStopPd,
+
     Other(u8),
 }
 
@@ -504,6 +523,16 @@ impl From<u8> for Nl80211Command {
             NL80211_CMD_SET_HW_TIMESTAMP => Self::SetHwTimestamp,
             NL80211_CMD_LINKS_REMOVED => Self::LinksRemoved,
             NL80211_CMD_SET_TID_TO_LINK_MAPPING => Self::SetTidToLinkMapping,
+            NL80211_CMD_NAN_NEXT_DW_NOTIFICATION => Self::NanNextDwNotification,
+            NL80211_CMD_NAN_CLUSTER_JOINED => Self::NanClusterJoined,
+            NL80211_CMD_NAN_SET_LOCAL_SCHED => Self::NanSetLocalSched,
+            NL80211_CMD_NAN_SCHED_UPDATE_DONE => Self::NanSchedUpdateDone,
+            NL80211_CMD_NAN_SET_PEER_SCHED => Self::NanSetPeerSched,
+            NL80211_CMD_NAN_ULW_UPDATE => Self::NanUlwUpdate,
+            NL80211_CMD_NAN_CHANNEL_EVAC => Self::NanChannelEvac,
+            NL80211_CMD_START_PD => Self::NanStartPd,
+            NL80211_CMD_STOP_PD => Self::NanStopPd,
+
             _ => Self::Other(d),
         }
     }
@@ -713,6 +742,20 @@ impl From<Nl80211Command> for u8 {
             Nl80211Command::SetTidToLinkMapping => {
                 NL80211_CMD_SET_TID_TO_LINK_MAPPING
             }
+            Nl80211Command::NanNextDwNotification => {
+                NL80211_CMD_NAN_NEXT_DW_NOTIFICATION
+            }
+            Nl80211Command::NanClusterJoined => NL80211_CMD_NAN_CLUSTER_JOINED,
+            Nl80211Command::NanSetLocalSched => NL80211_CMD_NAN_SET_LOCAL_SCHED,
+            Nl80211Command::NanSchedUpdateDone => {
+                NL80211_CMD_NAN_SCHED_UPDATE_DONE
+            }
+            Nl80211Command::NanSetPeerSched => NL80211_CMD_NAN_SET_PEER_SCHED,
+            Nl80211Command::NanUlwUpdate => NL80211_CMD_NAN_ULW_UPDATE,
+            Nl80211Command::NanChannelEvac => NL80211_CMD_NAN_CHANNEL_EVAC,
+            Nl80211Command::NanStartPd => NL80211_CMD_START_PD,
+            Nl80211Command::NanStopPd => NL80211_CMD_STOP_PD,
+
             Nl80211Command::Other(d) => d,
         }
     }

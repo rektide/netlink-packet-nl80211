@@ -30,10 +30,10 @@
  */
 
 use netlink_packet_core::{
-    append_u16, append_u32, append_u64, parse_i8, parse_mac, parse_string,
-    parse_u16, parse_u32, parse_u64, parse_u8, DecodeError, DefaultNla,
-    EmitWriter, Emitable, EncodeError, ErrorContext, EthernetProtocol, Nla,
-    NlaBuffer, Parseable, NLA_F_NESTED,
+    append_i32, append_u16, append_u32, append_u64, parse_i32, parse_i8,
+    parse_mac, parse_string, parse_u16, parse_u32, parse_u64, parse_u8,
+    DecodeError, DefaultNla, EmitWriter, Emitable, EncodeError, ErrorContext,
+    EthernetProtocol, Nla, NlaBuffer, Parseable, NLA_F_NESTED,
 };
 
 use crate::{
@@ -49,6 +49,8 @@ use crate::{
     Nl80211Features, Nl80211HiddenSsid, Nl80211HtWiphyChannelType,
     Nl80211IfaceComb, Nl80211Iftype, Nl80211IftypeExtCapa,
     Nl80211IftypeFrameType, Nl80211KeyAttr, Nl80211MloLink,
+    Nl80211NanCapabilitiesAttr, Nl80211NanConfigAttr, Nl80211NanFunctionAttr,
+    Nl80211NanMatchAttr, Nl80211NanPeerMap, Nl80211PmsrAttr,
     Nl80211ProbeRespOffloadSupport, Nl80211RekeyData, Nl80211ScanFlags,
     Nl80211SchedScanMatch, Nl80211SchedScanPlan, Nl80211Ssid,
     Nl80211StaFlagUpdate, Nl80211StaInfo, Nl80211SurveyInfo,
@@ -404,7 +406,7 @@ const NL80211_ATTR_4ADDR: u16 = 83;
 const NL80211_ATTR_SURVEY_INFO: u16 = 84;
 const NL80211_ATTR_PMKID: u16 = 85;
 const NL80211_ATTR_MAX_NUM_PMKIDS: u16 = 86;
-// const NL80211_ATTR_DURATION:u16 = 87;
+const NL80211_ATTR_DURATION: u16 = 87;
 const NL80211_ATTR_COOKIE: u16 = 88;
 const NL80211_ATTR_WIPHY_COVERAGE_CLASS: u16 = 89;
 // const NL80211_ATTR_TX_RATES:u16 = 90;
@@ -460,7 +462,7 @@ const NL80211_ATTR_MAX_MATCH_SETS: u16 = 133;
 const NL80211_ATTR_TDLS_SUPPORT: u16 = 139;
 const NL80211_ATTR_TDLS_EXTERNAL_SETUP: u16 = 140;
 // const NL80211_ATTR_DEVICE_AP_SME:u16 = 141;
-// const NL80211_ATTR_DONT_WAIT_FOR_ACK:u16 = 142;
+const NL80211_ATTR_DONT_WAIT_FOR_ACK: u16 = 142;
 const NL80211_ATTR_FEATURE_FLAGS: u16 = 143;
 const NL80211_ATTR_PROBE_RESP_OFFLOAD: u16 = 144;
 const NL80211_ATTR_PROBE_RESP: u16 = 145;
@@ -469,7 +471,7 @@ const NL80211_ATTR_PROBE_RESP: u16 = 145;
 const NL80211_ATTR_HT_CAPABILITY_MASK: u16 = 148;
 // const NL80211_ATTR_NOACK_MAP:u16 = 149;
 const NL80211_ATTR_INACTIVITY_TIMEOUT: u16 = 150;
-// const NL80211_ATTR_RX_SIGNAL_DBM:u16 = 151;
+const NL80211_ATTR_RX_SIGNAL_DBM: u16 = 151;
 // const NL80211_ATTR_BG_SCAN_PERIOD:u16 = 152;
 const NL80211_ATTR_WDEV: u16 = 153;
 // const NL80211_ATTR_USER_REG_HINT_TYPE:u16 = 154;
@@ -506,7 +508,7 @@ const NL80211_ATTR_VHT_CAPABILITY_MASK: u16 = 176;
 // const NL80211_ATTR_CSA_IES:u16 = 185;
 // const NL80211_ATTR_CNTDWN_OFFS_BEACON:u16 = 186;
 // const NL80211_ATTR_CNTDWN_OFFS_PRESP:u16 = 187;
-// const NL80211_ATTR_RXMGMT_FLAGS:u16 = 188;
+const NL80211_ATTR_RXMGMT_FLAGS: u16 = 188;
 const NL80211_ATTR_STA_SUPPORTED_CHANNELS: u16 = 189;
 const NL80211_ATTR_STA_SUPPORTED_OPER_CLASSES: u16 = 190;
 // const NL80211_ATTR_HANDLE_DFS:u16 = 191;
@@ -556,10 +558,10 @@ const NL80211_ATTR_IFTYPE_EXT_CAPA: u16 = 230;
 const NL80211_ATTR_MEASUREMENT_DURATION: u16 = 235;
 // const NL80211_ATTR_MEASUREMENT_DURATION_MANDATORY:u16 = 236;
 // const NL80211_ATTR_MESH_PEER_AID:u16 = 237;
-// const NL80211_ATTR_NAN_MASTER_PREF:u16 = 238;
+const NL80211_ATTR_NAN_MASTER_PREF: u16 = 238;
 const NL80211_ATTR_BANDS: u16 = 239;
-// const NL80211_ATTR_NAN_FUNC:u16 = 240;
-// const NL80211_ATTR_NAN_MATCH:u16 = 241;
+const NL80211_ATTR_NAN_FUNC: u16 = 240;
+const NL80211_ATTR_NAN_MATCH: u16 = 241;
 // const NL80211_ATTR_FILS_KEK:u16 = 242;
 // const NL80211_ATTR_FILS_NONCES:u16 = 243;
 // const NL80211_ATTR_MULTICAST_TO_UNICAST_ENABLED:u16 = 244;
@@ -591,7 +593,7 @@ const NL80211_ATTR_HE_CAPABILITY: u16 = 269;
 // const NL80211_ATTR_FTM_RESPONDER:u16 = 270;
 // const NL80211_ATTR_FTM_RESPONDER_STATS:u16 = 271;
 // const NL80211_ATTR_TIMEOUT:u16 = 272;
-// const NL80211_ATTR_PEER_MEASUREMENTS:u16 = 273;
+const NL80211_ATTR_PEER_MEASUREMENTS: u16 = 273;
 // const NL80211_ATTR_AIRTIME_WEIGHT:u16 = 274;
 // const NL80211_ATTR_STA_TX_POWER_SETTING:u16 = 275;
 // const NL80211_ATTR_STA_TX_POWER:u16 = 276;
@@ -607,7 +609,7 @@ const NL80211_ATTR_HE_CAPABILITY: u16 = 269;
 // const NL80211_ATTR_CONTROL_PORT_NO_PREAUTH:u16 = 286;
 const NL80211_ATTR_PMK_LIFETIME: u16 = 287;
 const NL80211_ATTR_PMK_REAUTH_THRESHOLD: u16 = 288;
-// const NL80211_ATTR_RECEIVE_MULTICAST:u16 = 289;
+const NL80211_ATTR_RECEIVE_MULTICAST: u16 = 289;
 const NL80211_ATTR_WIPHY_FREQ_OFFSET: u16 = 290;
 // const NL80211_ATTR_CENTER_FREQ1_OFFSET:u16 = 291;
 // const NL80211_ATTR_SCAN_FREQ_KHZ:u16 = 292;
@@ -637,12 +639,12 @@ const NL80211_ATTR_MLD_ADDR: u16 = 314;
 const NL80211_ATTR_MAX_NUM_AKM_SUITES: u16 = 316;
 const NL80211_ATTR_EML_CAPABILITY: u16 = 317;
 const NL80211_ATTR_MLD_CAPA_AND_OPS: u16 = 318;
-// const NL80211_ATTR_TX_HW_TIMESTAMP:u16 = 319;
-// const NL80211_ATTR_RX_HW_TIMESTAMP:u16 = 320;
+const NL80211_ATTR_TX_HW_TIMESTAMP: u16 = 319;
+const NL80211_ATTR_RX_HW_TIMESTAMP: u16 = 320;
 // const NL80211_ATTR_TD_BITMAP:u16 = 321;
 // const NL80211_ATTR_PUNCT_BITMAP:u16 = 322;
 const NL80211_ATTR_MAX_HW_TIMESTAMP_PEERS: u16 = 323;
-// const NL80211_ATTR_HW_TIMESTAMP_ENABLED:u16 = 324;
+const NL80211_ATTR_HW_TIMESTAMP_ENABLED: u16 = 324;
 // const NL80211_ATTR_EMA_RNR_ELEMS:u16 = 325;
 // const NL80211_ATTR_MLO_LINK_DISABLED:u16 = 326;
 // const NL80211_ATTR_BSS_DUMP_INCLUDE_USE_DATA:u16 = 327;
@@ -740,6 +742,23 @@ impl From<Nl80211RadarEvent> for u32 {
         }
     }
 }
+
+const NL80211_ATTR_NAN_CONFIG: u16 = 342;
+const NL80211_ATTR_NAN_NEW_CLUSTER: u16 = 343;
+const NL80211_ATTR_NAN_CAPABILITIES: u16 = 344;
+const NL80211_ATTR_NAN_CHANNEL: u16 = 351;
+const NL80211_ATTR_NAN_CHANNEL_ENTRY: u16 = 352;
+const NL80211_ATTR_NAN_TIME_SLOTS: u16 = 353;
+const NL80211_ATTR_NAN_RX_NSS: u16 = 354;
+const NL80211_ATTR_NAN_AVAIL_BLOB: u16 = 355;
+const NL80211_ATTR_NAN_SCHED_DEFERRED: u16 = 356;
+const NL80211_ATTR_NAN_SCHED_UPDATE_SUCCESS: u16 = 357;
+const NL80211_ATTR_NAN_NMI_MAC: u16 = 358;
+const NL80211_ATTR_NAN_ULW: u16 = 359;
+const NL80211_ATTR_NAN_COMMITTED_DW: u16 = 360;
+const NL80211_ATTR_NAN_SEQ_ID: u16 = 361;
+const NL80211_ATTR_NAN_MAX_CHAN_SWITCH_TIME: u16 = 362;
+const NL80211_ATTR_NAN_PEER_MAPS: u16 = 363;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 #[non_exhaustive]
@@ -1105,6 +1124,54 @@ pub enum Nl80211Attr {
     VendorSubcmd(u32),
     /// See <https://github.com/torvalds/linux/blob/v6.17/include/uapi/linux/nl80211.h#L2332>
     VendorData(Vec<u8>),
+    NanMasterPreference(u8),
+    NanFunction(Vec<Nl80211NanFunctionAttr>),
+    NanMatch(Vec<Nl80211NanMatchAttr>),
+    NanConfig(Vec<Nl80211NanConfigAttr>),
+    NanNewCluster,
+    NanCapabilities(Vec<Nl80211NanCapabilitiesAttr>),
+    /// One repeated nested channel definition. Children are ordinary
+    /// top-level channel-definition attributes plus NAN channel fields.
+    NanChannel(Vec<Nl80211Attr>),
+    NanChannelEntry([u8; 6]),
+    NanTimeSlots([u8; 32]),
+    NanRxNss(u8),
+    NanAvailability(Vec<u8>),
+    NanScheduleDeferred,
+    NanScheduleUpdateSuccess,
+    NanNmiMac([u8; 6]),
+    NanUlw(Vec<u8>),
+    NanCommittedDw(u16),
+    NanSequenceId(u8),
+    NanMaxChannelSwitchTime(u16),
+    NanPeerMaps(Vec<Nl80211NanPeerMap>),
+    /// Zero-length flag enabling TM/FTM hardware timestamping with
+    /// `NL80211_CMD_SET_HW_TIMESTAMP`. Omit this attribute to disable it.
+    HwTimestampEnabled,
+    /// Shared PMSR envelope. Capability fields are typed; PEERS and its
+    /// request/result content remain raw Other attributes, not capabilities.
+    /// Canonical emission has no NLA_F_NESTED, following the kernel emitter.
+    PeerMeasurements(Vec<Nl80211PmsrAttr>),
+    /// Duration of an operation in milliseconds.
+    Duration(u32),
+    /// Request frame transmission without waiting for an acknowledgement.
+    DontWaitForAck,
+    /// Received signal strength in dBm.
+    RxSignalDbm(i32),
+    /// Flags supplied with a received management frame.
+    RxMgmtFlags(u32),
+    /// Include multicast frames in a frame registration.
+    ReceiveMulticast,
+    /// Hardware TX timestamp in nanoseconds (`u64`), in the device clock
+    /// domain, which may reset on device stop or firmware restart. In
+    /// `FRAME_TX_STATUS` this is frame TX; in a `FRAME` RX notification it is
+    /// ACK TX. An absent timestamp is unavailable, not a synthesized zero.
+    TxHwTimestamp(u64),
+    /// Hardware RX timestamp in nanoseconds (`u64`), in the device clock
+    /// domain, which may reset on device stop or firmware restart. In
+    /// `FRAME_TX_STATUS` this is ACK RX; in a `FRAME` RX notification it is
+    /// frame RX. An absent timestamp is unavailable, not a synthesized zero.
+    RxHwTimestamp(u64),
     Other(DefaultNla),
 }
 
@@ -1298,6 +1365,40 @@ impl Nla for Nl80211Attr {
             Self::Pmk(_) => NL80211_ATTR_PMK,
             Self::PmkLifetime(_) => NL80211_ATTR_PMK_LIFETIME,
             Self::PmkReauthThreshold(_) => NL80211_ATTR_PMK_REAUTH_THRESHOLD,
+            Self::NanMasterPreference(_) => NL80211_ATTR_NAN_MASTER_PREF,
+            Self::NanFunction(_) => NL80211_ATTR_NAN_FUNC,
+            Self::NanMatch(_) => NL80211_ATTR_NAN_MATCH,
+            Self::NanConfig(_) => NL80211_ATTR_NAN_CONFIG | NLA_F_NESTED,
+            Self::NanNewCluster => NL80211_ATTR_NAN_NEW_CLUSTER,
+            Self::NanCapabilities(_) => {
+                NL80211_ATTR_NAN_CAPABILITIES | NLA_F_NESTED
+            }
+            Self::NanChannel(_) => NL80211_ATTR_NAN_CHANNEL | NLA_F_NESTED,
+            Self::NanChannelEntry(_) => NL80211_ATTR_NAN_CHANNEL_ENTRY,
+            Self::NanTimeSlots(_) => NL80211_ATTR_NAN_TIME_SLOTS,
+            Self::NanRxNss(_) => NL80211_ATTR_NAN_RX_NSS,
+            Self::NanAvailability(_) => NL80211_ATTR_NAN_AVAIL_BLOB,
+            Self::NanScheduleDeferred => NL80211_ATTR_NAN_SCHED_DEFERRED,
+            Self::NanScheduleUpdateSuccess => {
+                NL80211_ATTR_NAN_SCHED_UPDATE_SUCCESS
+            }
+            Self::NanNmiMac(_) => NL80211_ATTR_NAN_NMI_MAC,
+            Self::NanUlw(_) => NL80211_ATTR_NAN_ULW,
+            Self::NanCommittedDw(_) => NL80211_ATTR_NAN_COMMITTED_DW,
+            Self::NanSequenceId(_) => NL80211_ATTR_NAN_SEQ_ID,
+            Self::NanMaxChannelSwitchTime(_) => {
+                NL80211_ATTR_NAN_MAX_CHAN_SWITCH_TIME
+            }
+            Self::NanPeerMaps(_) => NL80211_ATTR_NAN_PEER_MAPS | NLA_F_NESTED,
+            Self::HwTimestampEnabled => NL80211_ATTR_HW_TIMESTAMP_ENABLED,
+            Self::PeerMeasurements(_) => NL80211_ATTR_PEER_MEASUREMENTS,
+            Self::Duration(_) => NL80211_ATTR_DURATION,
+            Self::DontWaitForAck => NL80211_ATTR_DONT_WAIT_FOR_ACK,
+            Self::RxSignalDbm(_) => NL80211_ATTR_RX_SIGNAL_DBM,
+            Self::RxMgmtFlags(_) => NL80211_ATTR_RXMGMT_FLAGS,
+            Self::ReceiveMulticast => NL80211_ATTR_RECEIVE_MULTICAST,
+            Self::TxHwTimestamp(_) => NL80211_ATTR_TX_HW_TIMESTAMP,
+            Self::RxHwTimestamp(_) => NL80211_ATTR_RX_HW_TIMESTAMP,
             Self::Other(attr) => attr.kind(),
         }
     }
@@ -1514,6 +1615,38 @@ impl Nla for Nl80211Attr {
             Self::RekeyData(nlas) => nlas.as_slice().emit_nested(out)?,
             Self::WowlanTriggers(nlas) => nlas.as_slice().emit_nested(out)?,
             Self::Cqm(nlas) => nlas.as_slice().emit_nested(out)?,
+
+            Self::Duration(v) | Self::RxMgmtFlags(v) => append_u32(out, *v),
+            Self::RxSignalDbm(v) => append_i32(out, *v),
+            Self::TxHwTimestamp(v) | Self::RxHwTimestamp(v) => {
+                append_u64(out, *v)
+            }
+            Self::NanMasterPreference(v)
+            | Self::NanRxNss(v)
+            | Self::NanSequenceId(v) => out.push(*v),
+            Self::NanCommittedDw(v) | Self::NanMaxChannelSwitchTime(v) => {
+                append_u16(out, *v)
+            }
+            Self::NanChannelEntry(v) | Self::NanNmiMac(v) => {
+                out.extend_from_slice(v)
+            }
+            Self::NanTimeSlots(v) => out.extend_from_slice(v),
+            Self::NanAvailability(v) | Self::NanUlw(v) => {
+                out.extend_from_slice(v)
+            }
+            Self::NanFunction(v) => v.as_slice().emit_nested(out)?,
+            Self::NanMatch(v) => v.as_slice().emit_nested(out)?,
+            Self::NanConfig(v) => v.as_slice().emit_nested(out)?,
+            Self::NanCapabilities(v) => v.as_slice().emit_nested(out)?,
+            Self::PeerMeasurements(v) => v.as_slice().emit_nested(out)?,
+            Self::NanChannel(v) => v.as_slice().emit_nested(out)?,
+            Self::NanPeerMaps(v) => v.as_slice().emit_nested(out)?,
+            Self::NanNewCluster
+            | Self::NanScheduleDeferred
+            | Self::NanScheduleUpdateSuccess
+            | Self::DontWaitForAck
+            | Self::ReceiveMulticast
+            | Self::HwTimestampEnabled => (),
             Self::Other(attr) => attr.emit_value(out)?,
         }
         Ok(())
@@ -1545,6 +1678,140 @@ impl<'a> Parseable<NlaBuffer<'a>> for Nl80211Attr {
                     .context("Invalid NL80211_ATTR_IFTYPE value")?
                     .into(),
             ),
+            NL80211_ATTR_NAN_MASTER_PREF => Self::NanMasterPreference(
+                parse_u8(payload)
+                    .context("invalid NL80211_ATTR_NAN_MASTER_PREF")?,
+            ),
+            NL80211_ATTR_NAN_FUNC => {
+                Self::NanFunction(crate::bytes::parse_nlas(
+                    payload,
+                    "invalid NL80211_ATTR_NAN_FUNC",
+                )?)
+            }
+            NL80211_ATTR_NAN_MATCH => Self::NanMatch(crate::bytes::parse_nlas(
+                payload,
+                "invalid NL80211_ATTR_NAN_MATCH",
+            )?),
+            NL80211_ATTR_NAN_CONFIG => {
+                Self::NanConfig(crate::bytes::parse_nlas(
+                    payload,
+                    "invalid NL80211_ATTR_NAN_CONFIG",
+                )?)
+            }
+            NL80211_ATTR_NAN_NEW_CLUSTER => Self::NanNewCluster,
+            NL80211_ATTR_NAN_CAPABILITIES => {
+                Self::NanCapabilities(crate::bytes::parse_nlas(
+                    payload,
+                    "invalid NL80211_ATTR_NAN_CAPABILITIES",
+                )?)
+            }
+            NL80211_ATTR_NAN_CHANNEL => {
+                Self::NanChannel(crate::bytes::parse_nlas(
+                    payload,
+                    "invalid NL80211_ATTR_NAN_CHANNEL",
+                )?)
+            }
+            NL80211_ATTR_NAN_CHANNEL_ENTRY => {
+                Self::NanChannelEntry(payload.try_into().map_err(|_| {
+                    format!(
+                        "Invalid NL80211_ATTR_NAN_CHANNEL_ENTRY length {}, \
+                         expected 6",
+                        payload.len()
+                    )
+                })?)
+            }
+            NL80211_ATTR_NAN_TIME_SLOTS => {
+                Self::NanTimeSlots(payload.try_into().map_err(|_| {
+                    format!(
+                        "Invalid NL80211_ATTR_NAN_TIME_SLOTS length {}, \
+                         expected 32",
+                        payload.len()
+                    )
+                })?)
+            }
+            NL80211_ATTR_NAN_RX_NSS => Self::NanRxNss(
+                parse_u8(payload).context("invalid NL80211_ATTR_NAN_RX_NSS")?,
+            ),
+            NL80211_ATTR_NAN_AVAIL_BLOB => {
+                Self::NanAvailability(payload.to_vec())
+            }
+            NL80211_ATTR_NAN_SCHED_DEFERRED => Self::NanScheduleDeferred,
+            NL80211_ATTR_NAN_SCHED_UPDATE_SUCCESS => {
+                Self::NanScheduleUpdateSuccess
+            }
+            NL80211_ATTR_NAN_NMI_MAC => {
+                Self::NanNmiMac(payload.try_into().map_err(|_| {
+                    format!(
+                        "Invalid NL80211_ATTR_NAN_NMI_MAC length {}, expected \
+                         6",
+                        payload.len()
+                    )
+                })?)
+            }
+            NL80211_ATTR_NAN_ULW => Self::NanUlw(payload.to_vec()),
+            NL80211_ATTR_NAN_COMMITTED_DW => Self::NanCommittedDw(
+                parse_u16(payload)
+                    .context("invalid NL80211_ATTR_NAN_COMMITTED_DW")?,
+            ),
+            NL80211_ATTR_NAN_SEQ_ID => Self::NanSequenceId(
+                parse_u8(payload).context("invalid NL80211_ATTR_NAN_SEQ_ID")?,
+            ),
+            NL80211_ATTR_NAN_MAX_CHAN_SWITCH_TIME => {
+                Self::NanMaxChannelSwitchTime(
+                    parse_u16(payload).context(
+                        "invalid NL80211_ATTR_NAN_MAX_CHAN_SWITCH_TIME",
+                    )?,
+                )
+            }
+            NL80211_ATTR_NAN_PEER_MAPS => {
+                Self::NanPeerMaps(crate::bytes::parse_nlas(
+                    payload,
+                    "invalid NL80211_ATTR_NAN_PEER_MAPS",
+                )?)
+            }
+            NL80211_ATTR_DURATION => {
+                Self::Duration(parse_u32(payload).context(format!(
+                    "Invalid NL80211_ATTR_DURATION value {payload:?}"
+                ))?)
+            }
+            NL80211_ATTR_DONT_WAIT_FOR_ACK => Self::DontWaitForAck,
+            NL80211_ATTR_RX_SIGNAL_DBM => {
+                Self::RxSignalDbm(parse_i32(payload).context(format!(
+                    "Invalid NL80211_ATTR_RX_SIGNAL_DBM value {payload:?}"
+                ))?)
+            }
+            NL80211_ATTR_RXMGMT_FLAGS => {
+                Self::RxMgmtFlags(parse_u32(payload).context(format!(
+                    "Invalid NL80211_ATTR_RXMGMT_FLAGS value {payload:?}"
+                ))?)
+            }
+            NL80211_ATTR_RECEIVE_MULTICAST => Self::ReceiveMulticast,
+            NL80211_ATTR_PEER_MEASUREMENTS => {
+                Self::PeerMeasurements(crate::bytes::parse_nlas(
+                    payload,
+                    "invalid NL80211_ATTR_PEER_MEASUREMENTS",
+                )?)
+            }
+            NL80211_ATTR_HW_TIMESTAMP_ENABLED => {
+                if !payload.is_empty() {
+                    return Err(format!(
+                        "Invalid NL80211_ATTR_HW_TIMESTAMP_ENABLED flag \
+                         payload {payload:?}"
+                    )
+                    .into());
+                }
+                Self::HwTimestampEnabled
+            }
+            NL80211_ATTR_TX_HW_TIMESTAMP => {
+                Self::TxHwTimestamp(parse_u64(payload).context(format!(
+                    "Invalid NL80211_ATTR_TX_HW_TIMESTAMP value {payload:?}"
+                ))?)
+            }
+            NL80211_ATTR_RX_HW_TIMESTAMP => {
+                Self::RxHwTimestamp(parse_u64(payload).context(format!(
+                    "Invalid NL80211_ATTR_RX_HW_TIMESTAMP value {payload:?}"
+                ))?)
+            }
             NL80211_ATTR_WDEV => Self::Wdev(
                 parse_u64(payload)
                     .context("Invalid NL80211_ATTR_WDEV value")?,
