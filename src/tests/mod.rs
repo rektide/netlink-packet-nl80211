@@ -28,6 +28,7 @@ mod rrm;
 mod scan;
 mod ssid;
 mod station;
+mod tx_no_cck_rate;
 mod wifi4;
 mod wiphy;
 mod wnm;

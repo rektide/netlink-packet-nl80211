@@ -453,7 +453,7 @@ const NL80211_ATTR_ROAM_SUPPORT: u16 = 131;
 const NL80211_ATTR_SCHED_SCAN_MATCH: u16 = 132;
 const NL80211_ATTR_MAX_MATCH_SETS: u16 = 133;
 // const NL80211_ATTR_PMKSA_CANDIDATE:u16 = 134;
-// const NL80211_ATTR_TX_NO_CCK_RATE:u16 = 135;
+const NL80211_ATTR_TX_NO_CCK_RATE: u16 = 135;
 // const NL80211_ATTR_TDLS_ACTION:u16 = 136;
 // const NL80211_ATTR_TDLS_DIALOG_TOKEN:u16 = 137;
 // const NL80211_ATTR_TDLS_OPERATION:u16 = 138;
@@ -906,6 +906,10 @@ pub enum Nl80211Attr {
     /// in milliseconds
     MaxRemainOnChannelDuration(u32),
     OffchannelTxOk,
+    /// Flag attribute indicating not to use CCK rates when transmitting
+    /// management frames in the 2.4 GHz band
+    /// (`NL80211_ATTR_TX_NO_CCK_RATE`).
+    TxNoCckRate,
     SurveyRadioStats,
     WowlanTriggersSupported(Vec<Nl80211WowlanTriggerSupport>),
     /// Triggers to arm with `NL80211_CMD_SET_WOWLAN`, the armed triggers in
@@ -1209,6 +1213,7 @@ impl Nla for Nl80211Attr {
                 NL80211_ATTR_MAX_REMAIN_ON_CHANNEL_DURATION
             }
             Self::OffchannelTxOk => NL80211_ATTR_OFFCHANNEL_TX_OK,
+            Self::TxNoCckRate => NL80211_ATTR_TX_NO_CCK_RATE,
             Self::WowlanTriggersSupported(_) => {
                 NL80211_ATTR_WOWLAN_TRIGGERS_SUPPORTED
             }
@@ -1392,6 +1397,7 @@ impl Nla for Nl80211Attr {
             | Self::TdlsSupport
             | Self::TdlsExternalSetup
             | Self::OffchannelTxOk
+            | Self::TxNoCckRate
             | Self::SurveyRadioStats
             | Self::WiphySelfManagedReg
             | Self::ControlPortEthertypeSupported => (),
@@ -1917,6 +1923,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for Nl80211Attr {
                     .context("invalid NL80211_ATTR_WOWLAN_TRIGGERS")?,
             ),
             NL80211_ATTR_OFFCHANNEL_TX_OK => Self::OffchannelTxOk,
+            NL80211_ATTR_TX_NO_CCK_RATE => Self::TxNoCckRate,
             NL80211_ATTR_SOFTWARE_IFTYPES => Self::SoftwareIftypes(
                 Vec::parse(payload)
                     .context("Invalid NL80211_ATTR_SOFTWARE_IFTYPES")?,
