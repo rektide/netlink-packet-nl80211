@@ -18,6 +18,7 @@ mod frame;
 mod ft;
 mod kde;
 mod key;
+mod management_frame;
 mod mlo;
 mod neighbor_report;
 mod radar;
