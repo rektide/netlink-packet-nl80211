@@ -19,6 +19,9 @@ mod ft;
 mod kde;
 mod key;
 mod mlo;
+mod nan_capability;
+mod nan_command;
+mod nan_config;
 mod neighbor_report;
 mod radar;
 mod reg;
@@ -32,3 +35,21 @@ mod wifi4;
 mod wiphy;
 mod wnm;
 mod wowlan;
+
+use netlink_packet_core::{Emitable, NlasIterator, Parseable};
+
+use crate::Nl80211Attr;
+
+fn assert_attributes_fixture(expected: Vec<Nl80211Attr>, raw: &[u8]) {
+    let parsed = NlasIterator::new(raw)
+        .unwrap()
+        .map(|nla| Nl80211Attr::parse(&nla).unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(expected, parsed);
+
+    // The writer appends, preserving existing bytes as well as NLA padding.
+    let mut emitted = vec![0xff];
+    expected.as_slice().emit(&mut emitted).unwrap();
+    assert_eq!(emitted[0], 0xff);
+    assert_eq!(raw, &emitted[1..]);
+}
