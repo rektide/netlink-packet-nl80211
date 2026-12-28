@@ -49,6 +49,7 @@ use crate::{
     Nl80211Features, Nl80211HiddenSsid, Nl80211HtWiphyChannelType,
     Nl80211IfaceComb, Nl80211Iftype, Nl80211IftypeExtCapa,
     Nl80211IftypeFrameType, Nl80211KeyAttr, Nl80211MloLink,
+    Nl80211NanCapabilitiesAttr, Nl80211NanConfigAttr,
     Nl80211ProbeRespOffloadSupport, Nl80211RekeyData, Nl80211ScanFlags,
     Nl80211SchedScanMatch, Nl80211SchedScanPlan, Nl80211Ssid,
     Nl80211StaFlagUpdate, Nl80211StaInfo, Nl80211SurveyInfo,
@@ -453,7 +454,7 @@ const NL80211_ATTR_ROAM_SUPPORT: u16 = 131;
 const NL80211_ATTR_SCHED_SCAN_MATCH: u16 = 132;
 const NL80211_ATTR_MAX_MATCH_SETS: u16 = 133;
 // const NL80211_ATTR_PMKSA_CANDIDATE:u16 = 134;
-// const NL80211_ATTR_TX_NO_CCK_RATE:u16 = 135;
+const NL80211_ATTR_TX_NO_CCK_RATE: u16 = 135;
 // const NL80211_ATTR_TDLS_ACTION:u16 = 136;
 // const NL80211_ATTR_TDLS_DIALOG_TOKEN:u16 = 137;
 // const NL80211_ATTR_TDLS_OPERATION:u16 = 138;
@@ -556,7 +557,7 @@ const NL80211_ATTR_IFTYPE_EXT_CAPA: u16 = 230;
 const NL80211_ATTR_MEASUREMENT_DURATION: u16 = 235;
 // const NL80211_ATTR_MEASUREMENT_DURATION_MANDATORY:u16 = 236;
 // const NL80211_ATTR_MESH_PEER_AID:u16 = 237;
-// const NL80211_ATTR_NAN_MASTER_PREF:u16 = 238;
+const NL80211_ATTR_NAN_MASTER_PREF: u16 = 238;
 const NL80211_ATTR_BANDS: u16 = 239;
 // const NL80211_ATTR_NAN_FUNC:u16 = 240;
 // const NL80211_ATTR_NAN_MATCH:u16 = 241;
@@ -741,6 +742,10 @@ impl From<Nl80211RadarEvent> for u32 {
     }
 }
 
+const NL80211_ATTR_NAN_CONFIG: u16 = 342;
+const NL80211_ATTR_NAN_NEW_CLUSTER: u16 = 343;
+const NL80211_ATTR_NAN_CAPABILITIES: u16 = 344;
+
 #[derive(Debug, PartialEq, Eq, Clone)]
 #[non_exhaustive]
 pub enum Nl80211Attr {
@@ -906,6 +911,10 @@ pub enum Nl80211Attr {
     /// in milliseconds
     MaxRemainOnChannelDuration(u32),
     OffchannelTxOk,
+    /// Flag attribute indicating not to use CCK rates when transmitting
+    /// management frames in the 2.4 GHz band
+    /// (`NL80211_ATTR_TX_NO_CCK_RATE`).
+    TxNoCckRate,
     SurveyRadioStats,
     WowlanTriggersSupported(Vec<Nl80211WowlanTriggerSupport>),
     /// Triggers to arm with `NL80211_CMD_SET_WOWLAN`, the armed triggers in
@@ -1118,6 +1127,19 @@ pub enum Nl80211Attr {
     VendorSubcmd(u32),
     /// See <https://github.com/torvalds/linux/blob/v6.17/include/uapi/linux/nl80211.h#L2332>
     VendorData(Vec<u8>),
+    /// Master preference (`NL80211_ATTR_NAN_MASTER_PREF`, 238) for
+    /// `NL80211_CMD_START_NAN` and `NL80211_CMD_CHANGE_NAN_CONFIG`.
+    NanMasterPreference(u8),
+    /// Extended synchronized NAN configuration (`NL80211_ATTR_NAN_CONFIG`,
+    /// 342).
+    NanConfig(Vec<Nl80211NanConfigAttr>),
+    /// Flag indicating a newly created NAN cluster in
+    /// `NL80211_CMD_NAN_CLUSTER_JOINED` (`NL80211_ATTR_NAN_NEW_CLUSTER`, 343).
+    NanNewCluster,
+    /// Nested NAN capabilities advertised in split wiphy dumps
+    /// (`NL80211_ATTR_NAN_CAPABILITIES`, 344). Children are kept in exact wire
+    /// order, including unknown or duplicated attributes.
+    NanCapabilities(Vec<Nl80211NanCapabilitiesAttr>),
     Other(DefaultNla),
 }
 
@@ -1222,6 +1244,7 @@ impl Nla for Nl80211Attr {
                 NL80211_ATTR_MAX_REMAIN_ON_CHANNEL_DURATION
             }
             Self::OffchannelTxOk => NL80211_ATTR_OFFCHANNEL_TX_OK,
+            Self::TxNoCckRate => NL80211_ATTR_TX_NO_CCK_RATE,
             Self::WowlanTriggersSupported(_) => {
                 NL80211_ATTR_WOWLAN_TRIGGERS_SUPPORTED
             }
@@ -1316,6 +1339,12 @@ impl Nla for Nl80211Attr {
             Self::Pmk(_) => NL80211_ATTR_PMK,
             Self::PmkLifetime(_) => NL80211_ATTR_PMK_LIFETIME,
             Self::PmkReauthThreshold(_) => NL80211_ATTR_PMK_REAUTH_THRESHOLD,
+            Self::NanMasterPreference(_) => NL80211_ATTR_NAN_MASTER_PREF,
+            Self::NanConfig(_) => NL80211_ATTR_NAN_CONFIG | NLA_F_NESTED,
+            Self::NanNewCluster => NL80211_ATTR_NAN_NEW_CLUSTER,
+            Self::NanCapabilities(_) => {
+                NL80211_ATTR_NAN_CAPABILITIES | NLA_F_NESTED
+            }
             Self::Other(attr) => attr.kind(),
         }
     }
@@ -1413,6 +1442,7 @@ impl Nla for Nl80211Attr {
             | Self::TdlsSupport
             | Self::TdlsExternalSetup
             | Self::OffchannelTxOk
+            | Self::TxNoCckRate
             | Self::SurveyRadioStats
             | Self::WiphySelfManagedReg
             | Self::ControlPortEthertypeSupported => (),
@@ -1537,6 +1567,10 @@ impl Nla for Nl80211Attr {
             Self::RekeyData(nlas) => nlas.as_slice().emit_nested(out)?,
             Self::WowlanTriggers(nlas) => nlas.as_slice().emit_nested(out)?,
             Self::Cqm(nlas) => nlas.as_slice().emit_nested(out)?,
+            Self::NanMasterPreference(v) => out.push(*v),
+            Self::NanConfig(v) => v.as_slice().emit_nested(out)?,
+            Self::NanCapabilities(v) => v.as_slice().emit_nested(out)?,
+            Self::NanNewCluster => (),
             Self::Other(attr) => attr.emit_value(out)?,
         }
         Ok(())
@@ -1568,6 +1602,23 @@ impl<'a> Parseable<NlaBuffer<'a>> for Nl80211Attr {
                     .context("Invalid NL80211_ATTR_IFTYPE value")?
                     .into(),
             ),
+            NL80211_ATTR_NAN_MASTER_PREF => Self::NanMasterPreference(
+                parse_u8(payload)
+                    .context("invalid NL80211_ATTR_NAN_MASTER_PREF")?,
+            ),
+            NL80211_ATTR_NAN_CONFIG => {
+                Self::NanConfig(crate::bytes::parse_nlas(
+                    payload,
+                    "invalid NL80211_ATTR_NAN_CONFIG",
+                )?)
+            }
+            NL80211_ATTR_NAN_NEW_CLUSTER => Self::NanNewCluster,
+            NL80211_ATTR_NAN_CAPABILITIES => {
+                Self::NanCapabilities(crate::bytes::parse_nlas(
+                    payload,
+                    "invalid NL80211_ATTR_NAN_CAPABILITIES",
+                )?)
+            }
             NL80211_ATTR_WDEV => Self::Wdev(
                 parse_u64(payload)
                     .context("Invalid NL80211_ATTR_WDEV value")?,
@@ -1940,6 +1991,7 @@ impl<'a> Parseable<NlaBuffer<'a>> for Nl80211Attr {
                     .context("invalid NL80211_ATTR_WOWLAN_TRIGGERS")?,
             ),
             NL80211_ATTR_OFFCHANNEL_TX_OK => Self::OffchannelTxOk,
+            NL80211_ATTR_TX_NO_CCK_RATE => Self::TxNoCckRate,
             NL80211_ATTR_SOFTWARE_IFTYPES => Self::SoftwareIftypes(
                 Vec::parse(payload)
                     .context("Invalid NL80211_ATTR_SOFTWARE_IFTYPES")?,

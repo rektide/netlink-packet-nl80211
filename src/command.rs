@@ -159,6 +159,8 @@ const NL80211_CMD_REMOVE_LINK_STA: u8 = 152;
 const NL80211_CMD_SET_HW_TIMESTAMP: u8 = 153;
 const NL80211_CMD_LINKS_REMOVED: u8 = 154;
 const NL80211_CMD_SET_TID_TO_LINK_MAPPING: u8 = 155;
+const NL80211_CMD_NAN_NEXT_DW_NOTIFICATION: u8 = 158;
+const NL80211_CMD_NAN_CLUSTER_JOINED: u8 = 159;
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 #[non_exhaustive]
@@ -318,6 +320,8 @@ pub enum Nl80211Command {
     SetHwTimestamp,
     LinksRemoved,
     SetTidToLinkMapping,
+    NanNextDwNotification,
+    NanClusterJoined,
     Other(u8),
 }
 
@@ -504,6 +508,8 @@ impl From<u8> for Nl80211Command {
             NL80211_CMD_SET_HW_TIMESTAMP => Self::SetHwTimestamp,
             NL80211_CMD_LINKS_REMOVED => Self::LinksRemoved,
             NL80211_CMD_SET_TID_TO_LINK_MAPPING => Self::SetTidToLinkMapping,
+            NL80211_CMD_NAN_NEXT_DW_NOTIFICATION => Self::NanNextDwNotification,
+            NL80211_CMD_NAN_CLUSTER_JOINED => Self::NanClusterJoined,
             _ => Self::Other(d),
         }
     }
@@ -713,6 +719,10 @@ impl From<Nl80211Command> for u8 {
             Nl80211Command::SetTidToLinkMapping => {
                 NL80211_CMD_SET_TID_TO_LINK_MAPPING
             }
+            Nl80211Command::NanNextDwNotification => {
+                NL80211_CMD_NAN_NEXT_DW_NOTIFICATION
+            }
+            Nl80211Command::NanClusterJoined => NL80211_CMD_NAN_CLUSTER_JOINED,
             Nl80211Command::Other(d) => d,
         }
     }

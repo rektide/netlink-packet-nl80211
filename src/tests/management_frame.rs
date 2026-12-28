@@ -416,9 +416,9 @@ fn test_flag_convention_matches_existing_flags() {
 }
 
 // Unknown future bits in RXMGMT_FLAGS and unmodeled sibling attributes
-// (including TX_NO_CCK_RATE=135 which is deliberately out of scope here, and
-// odd-length future attributes requiring 1-byte and 3-byte 4-byte NLA zero
-// padding) survive parse and fallible EmitWriter re-emission in exact order.
+// (including odd-length future attributes requiring 1-byte and 3-byte 4-byte
+// NLA zero padding) survive parse and fallible EmitWriter re-emission in exact
+// order alongside TX_NO_CCK_RATE=135 on the integrated branch.
 #[test]
 fn test_unknown_bits_other_attrs_and_padding_preserved() {
     let raw = vec![
@@ -434,7 +434,7 @@ fn test_unknown_bits_other_attrs_and_padding_preserved() {
         vec![
             Nl80211Attr::Wdev(42),
             Nl80211Attr::Duration(50),
-            Nl80211Attr::Other(DefaultNla::new(135, Vec::new())),
+            Nl80211Attr::TxNoCckRate,
             Nl80211Attr::RxSignalDbm(-73),
             Nl80211Attr::Other(DefaultNla::new(0x02aa, vec![0xde, 0xad, 0xbe])),
             Nl80211Attr::RxMgmtFlags(0x8000_0005),
