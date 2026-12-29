@@ -31,6 +31,7 @@ mod key;
 mod mac;
 mod message;
 mod mlo;
+mod nan;
 mod neighbor_report;
 mod rekey;
 mod scan;
@@ -115,6 +116,11 @@ pub use self::{
     key::{Nl80211KeyAttr, Nl80211KeyDefaultType, Nl80211KeyType},
     message::Nl80211Message,
     mlo::Nl80211MloLink,
+    nan::{
+        Nl80211NanBandConfig, Nl80211NanBandConfigAttr, Nl80211NanCapabilities,
+        Nl80211NanCapabilitiesAttr, Nl80211NanConfigAttr,
+        Nl80211NanPhyCapabilities, Nl80211NanPhyCapabilitiesAttr,
+    },
     neighbor_report::{
         Ieee80211ApReachability, Ieee80211BssTerminationDuration,
         Ieee80211BssidInfo, Ieee80211ElementNeighborReport,
