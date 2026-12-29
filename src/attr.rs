@@ -30,10 +30,10 @@
  */
 
 use netlink_packet_core::{
-    append_u16, append_u32, append_u64, parse_i8, parse_mac, parse_string,
-    parse_u16, parse_u32, parse_u64, parse_u8, DecodeError, DefaultNla,
-    EmitWriter, Emitable, EncodeError, ErrorContext, EthernetProtocol, Nla,
-    NlaBuffer, Parseable, NLA_F_NESTED,
+    append_i32, append_u16, append_u32, append_u64, parse_i32, parse_i8,
+    parse_mac, parse_string, parse_u16, parse_u32, parse_u64, parse_u8,
+    DecodeError, DefaultNla, EmitWriter, Emitable, EncodeError, ErrorContext,
+    EthernetProtocol, Nla, NlaBuffer, Parseable, NLA_F_NESTED,
 };
 
 use crate::{
@@ -404,7 +404,7 @@ const NL80211_ATTR_4ADDR: u16 = 83;
 const NL80211_ATTR_SURVEY_INFO: u16 = 84;
 const NL80211_ATTR_PMKID: u16 = 85;
 const NL80211_ATTR_MAX_NUM_PMKIDS: u16 = 86;
-// const NL80211_ATTR_DURATION:u16 = 87;
+const NL80211_ATTR_DURATION: u16 = 87;
 const NL80211_ATTR_COOKIE: u16 = 88;
 const NL80211_ATTR_WIPHY_COVERAGE_CLASS: u16 = 89;
 // const NL80211_ATTR_TX_RATES:u16 = 90;
@@ -460,7 +460,7 @@ const NL80211_ATTR_MAX_MATCH_SETS: u16 = 133;
 const NL80211_ATTR_TDLS_SUPPORT: u16 = 139;
 const NL80211_ATTR_TDLS_EXTERNAL_SETUP: u16 = 140;
 // const NL80211_ATTR_DEVICE_AP_SME:u16 = 141;
-// const NL80211_ATTR_DONT_WAIT_FOR_ACK:u16 = 142;
+const NL80211_ATTR_DONT_WAIT_FOR_ACK: u16 = 142;
 const NL80211_ATTR_FEATURE_FLAGS: u16 = 143;
 const NL80211_ATTR_PROBE_RESP_OFFLOAD: u16 = 144;
 const NL80211_ATTR_PROBE_RESP: u16 = 145;
@@ -469,7 +469,7 @@ const NL80211_ATTR_PROBE_RESP: u16 = 145;
 const NL80211_ATTR_HT_CAPABILITY_MASK: u16 = 148;
 // const NL80211_ATTR_NOACK_MAP:u16 = 149;
 const NL80211_ATTR_INACTIVITY_TIMEOUT: u16 = 150;
-// const NL80211_ATTR_RX_SIGNAL_DBM:u16 = 151;
+const NL80211_ATTR_RX_SIGNAL_DBM: u16 = 151;
 // const NL80211_ATTR_BG_SCAN_PERIOD:u16 = 152;
 const NL80211_ATTR_WDEV: u16 = 153;
 // const NL80211_ATTR_USER_REG_HINT_TYPE:u16 = 154;
@@ -506,7 +506,7 @@ const NL80211_ATTR_VHT_CAPABILITY_MASK: u16 = 176;
 // const NL80211_ATTR_CSA_IES:u16 = 185;
 // const NL80211_ATTR_CNTDWN_OFFS_BEACON:u16 = 186;
 // const NL80211_ATTR_CNTDWN_OFFS_PRESP:u16 = 187;
-// const NL80211_ATTR_RXMGMT_FLAGS:u16 = 188;
+const NL80211_ATTR_RXMGMT_FLAGS: u16 = 188;
 const NL80211_ATTR_STA_SUPPORTED_CHANNELS: u16 = 189;
 const NL80211_ATTR_STA_SUPPORTED_OPER_CLASSES: u16 = 190;
 // const NL80211_ATTR_HANDLE_DFS:u16 = 191;
@@ -607,7 +607,7 @@ const NL80211_ATTR_HE_CAPABILITY: u16 = 269;
 // const NL80211_ATTR_CONTROL_PORT_NO_PREAUTH:u16 = 286;
 const NL80211_ATTR_PMK_LIFETIME: u16 = 287;
 const NL80211_ATTR_PMK_REAUTH_THRESHOLD: u16 = 288;
-// const NL80211_ATTR_RECEIVE_MULTICAST:u16 = 289;
+const NL80211_ATTR_RECEIVE_MULTICAST: u16 = 289;
 const NL80211_ATTR_WIPHY_FREQ_OFFSET: u16 = 290;
 // const NL80211_ATTR_CENTER_FREQ1_OFFSET:u16 = 291;
 // const NL80211_ATTR_SCAN_FREQ_KHZ:u16 = 292;
@@ -1052,6 +1052,19 @@ pub enum Nl80211Attr {
     /// Flag attribute present in a frame TX status to indicate the frame was
     /// acknowledged by the peer.
     Ack,
+    /// Duration of an operation in milliseconds (`NL80211_ATTR_DURATION`).
+    Duration(u32),
+    /// Flag attribute used with `NL80211_CMD_FRAME` telling the kernel not to
+    /// wait for an acknowledgement (`NL80211_ATTR_DONT_WAIT_FOR_ACK`).
+    DontWaitForAck,
+    /// Received signal strength in dBm (`NL80211_ATTR_RX_SIGNAL_DBM`).
+    RxSignalDbm(i32),
+    /// Flags supplied with a received management frame
+    /// (`NL80211_ATTR_RXMGMT_FLAGS`, `enum nl80211_rxmgmt_flags`).
+    RxMgmtFlags(u32),
+    /// Flag attribute used with `NL80211_CMD_REGISTER_FRAME` to include
+    /// multicast management frames (`NL80211_ATTR_RECEIVE_MULTICAST`).
+    ReceiveMulticast,
     /// BSSID, used with `NL80211_CMD_EXTERNAL_AUTH` (distinct from the generic
     /// `NL80211_ATTR_MAC`).
     Bssid([u8; ETH_ALEN]),
@@ -1284,6 +1297,11 @@ impl Nla for Nl80211Attr {
             Self::FrameType(_) => NL80211_ATTR_FRAME_TYPE,
             Self::Cookie(_) => NL80211_ATTR_COOKIE,
             Self::Ack => NL80211_ATTR_ACK,
+            Self::Duration(_) => NL80211_ATTR_DURATION,
+            Self::DontWaitForAck => NL80211_ATTR_DONT_WAIT_FOR_ACK,
+            Self::RxSignalDbm(_) => NL80211_ATTR_RX_SIGNAL_DBM,
+            Self::RxMgmtFlags(_) => NL80211_ATTR_RXMGMT_FLAGS,
+            Self::ReceiveMulticast => NL80211_ATTR_RECEIVE_MULTICAST,
             Self::Bssid(_) => NL80211_ATTR_BSSID,
             Self::PrevBssid(_) => NL80211_ATTR_PREV_BSSID,
             Self::ExternalAuthAction(_) => NL80211_ATTR_EXTERNAL_AUTH_ACTION,
@@ -1328,8 +1346,11 @@ impl Nla for Nl80211Attr {
             | Self::SchedScanInterval(d)
             | Self::SchedScanDelay(d)
             | Self::PmkLifetime(d)
+            | Self::Duration(d)
+            | Self::RxMgmtFlags(d)
             | Self::VendorId(d)
             | Self::VendorSubcmd(d) => append_u32(out, *d),
+            Self::RxSignalDbm(d) => append_i32(out, *d),
             Self::MaxScanIeLen(d) | Self::MaxSchedScanIeLen(d) => {
                 append_u16(out, *d)
             }
@@ -1485,6 +1506,8 @@ impl Nla for Nl80211Attr {
             | Self::ExternalAuthSupport
             | Self::DisconnectedByAp
             | Self::Ack
+            | Self::DontWaitForAck
+            | Self::ReceiveMulticast
             | Self::SocketOwner
             | Self::ControlPortNoEncrypt
             | Self::TimedOut => (),
@@ -2132,6 +2155,20 @@ impl<'a> Parseable<NlaBuffer<'a>> for Nl80211Attr {
                     .context("Invalid NL80211_ATTR_COOKIE value")?,
             ),
             NL80211_ATTR_ACK => Self::Ack,
+            NL80211_ATTR_DURATION => Self::Duration(
+                parse_u32(payload)
+                    .context("Invalid NL80211_ATTR_DURATION value")?,
+            ),
+            NL80211_ATTR_DONT_WAIT_FOR_ACK => Self::DontWaitForAck,
+            NL80211_ATTR_RX_SIGNAL_DBM => Self::RxSignalDbm(
+                parse_i32(payload)
+                    .context("Invalid NL80211_ATTR_RX_SIGNAL_DBM value")?,
+            ),
+            NL80211_ATTR_RXMGMT_FLAGS => Self::RxMgmtFlags(
+                parse_u32(payload)
+                    .context("Invalid NL80211_ATTR_RXMGMT_FLAGS value")?,
+            ),
+            NL80211_ATTR_RECEIVE_MULTICAST => Self::ReceiveMulticast,
             NL80211_ATTR_BSSID => {
                 Self::Bssid(payload.try_into().map_err(|_| {
                     format!(
